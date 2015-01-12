@@ -113,7 +113,7 @@ Now that the table data is saved in `download_data`, we can begin to make sense 
 
 # Adding to `anparser.py`
 
-Now that the plugin is built, it can be imported and added into `anparser.py` like all other plugins. The import statement should be added to the block as outlined below:
+Now that the plugin is built, it can be imported and added into `anparser.py`. The import statement should be added to the block as outlined below:
 
     #
     # Start of Plugin Processing
