@@ -94,3 +94,50 @@ If responsive, we have likely found the correct file and can attempt to read fro
                                                columns='_id, title, description, mimetype, lastmod, uid, '
                                                        'etag, uri, hint, _data, total_bytes, mediaprovider_uri')
 
+Since all of the data is now saved in `download_data`, we can begin to make sense of the pulled data. Using another `for` loop, we can iterate through the list and sort it into a new list of dictionaries for simplier writing. Using an OrderedDict, we can control the order in which the columns remain within the dictionary. Though this seems irrelevant now, it is extremely useful in CSV Writing. At this point, the data can be written into the dictionary that will be appended into a list and returned for a writer. As seen, the values can be directly from the SQLite reader or can be formatted as seen with the date value. In addition fixed values may be entered at this time as well. 
+
+    downloads_data_list = []
+    downloads_data = OrderedDict()
+        for entry in download_data:
+            downloads_data['Table'] = 'downloads'
+            downloads_data['id'] = entry[0]
+            downloads_data['title'] = entry[1]
+            downloads_data['description'] = entry[2]
+            downloads_data['mimetype'] = entry[3]
+            downloads_data['modified'] = time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(entry[4] / 1000.))
+            downloads_data['uid'] = entry[5]
+            downloads_data_list.append(downloads_data)
+            downloads_data = OrderedDict()
+    
+    return downloads_data_list
+
+# Adding to `anparser.py`
+
+Now that the plugin is built, it can be imported and added into the main script like the other plugins. The import statement should be added to the block as outlined below:
+
+    #
+    # Start of Plugin Processing
+    #
+
+    # import plugins to process the file listing
+    import plugins.sqlite_plugins.android_browser
+    import plugins.sqlite_plugins.android_contacts
+    import plugins.sqlite_plugins.android_downloads
+    import plugins.xml_plugins.android_gmail
+    import plugins.xml_plugins.android_browser
+    import plugins.xml_plugins.android_vending
+    import plugins.other_plugins.android_gmail_message_parser
+
+Once imported, an entry must be added to call the function and store the returned data. As seen below, the function must be called. Adding an entry formatted like the code block below is the accepted method.
+
+    # Android Downloads Parser
+    msg = "Processing Android Downloads"
+    logging.info(msg)
+    print(msg)
+    downloads_data = plugins.sqlite_plugins.android_downloads.android_downloads(files_to_process)
+
+Once this has been called, the writer can be built. As of 20150112, the only writer is to CSV and is called within the `anparser.py` script. The below line will write the returned data to `android_downloads.csv` in the output directory.
+
+    writers.csv_writer.csv_writer(downloads_data, os.path.join(path, 'android_downloads.csv'))
+
+After that, commit your code to your own repository and ensure that it is tested. Test data may be requested if the developer is not able to recreate the appropriate data. Once your code is stable and commited to your fork of the code, please create a pull request and we will consider the addition ASAP.
